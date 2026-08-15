@@ -9,30 +9,31 @@ function TaskForm() {
   const isEdit = !!id;
 
   const [loading, setLoading] = useState(false);
-  const [users, setUsers] = useState([]);
+  const [columns, setColumns] = useState([]);
   const [formData, setFormData] = useState({
     title: '',
     description: '',
-    status: 'pending',
-    priority: 'medium',
-    assigned_to: '',
-    due_date: '',
+    priority: 'Medium',
+    column_id: '',
   });
 
   useEffect(() => {
-    fetchUsers();
+    fetchColumns();
     if (isEdit) {
       fetchTask();
     }
   }, [isEdit]);
 
-  const fetchUsers = async () => {
+  const fetchColumns = async () => {
     try {
-      const res = await api.get('/users');
-      setUsers(res.data);
+      const res = await api.get('/boards/1');
+      setColumns(res.data.columns || []);
+      if (!isEdit && res.data.columns?.length > 0) {
+        setFormData(prev => ({ ...prev, column_id: res.data.columns[0].id }));
+      }
     } catch (error) {
-      console.error('Error fetching users:', error);
-      toast.error('Failed to load users');
+      console.error('Error fetching columns:', error);
+      toast.error('Failed to load columns');
     }
   };
 
@@ -43,15 +44,13 @@ function TaskForm() {
       setFormData({
         title: task.title || '',
         description: task.description || '',
-        status: task.status || 'pending',
-        priority: task.priority || 'medium',
-        assigned_to: task.assigned_to || '',
-        due_date: task.due_date ? task.due_date.split('T')[0] : '',
+        priority: task.priority || 'Medium',
+        column_id: task.column_id || '',
       });
     } catch (error) {
       console.error('Error fetching task:', error);
       toast.error('Failed to load task');
-      navigate('/tasks');
+      navigate('/');
     }
   };
 
@@ -62,6 +61,12 @@ function TaskForm() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    
+    if (!formData.title.trim()) {
+      toast.error('Task title is required');
+      return;
+    }
+
     setLoading(true);
     try {
       if (isEdit) {
@@ -71,7 +76,7 @@ function TaskForm() {
         await api.post('/tasks', formData);
         toast.success('Task created successfully!');
       }
-      navigate('/tasks');
+      navigate('/');
     } catch (error) {
       console.error('Error saving task:', error);
       toast.error('Failed to save task');
@@ -82,14 +87,13 @@ function TaskForm() {
 
   return (
     <div className="max-w-3xl mx-auto">
-      <h1 className="text-2xl font-bold text-gray-900 mb-6">
+      <h1 className="text-2xl font-bold text-gray-900 dark:text-white mb-6">
         {isEdit ? 'Edit Task' : 'Create New Task'}
       </h1>
 
-      <form onSubmit={handleSubmit} className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 space-y-6">
-        {/* Title */}
+      <form onSubmit={handleSubmit} className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6 space-y-6">
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
+          <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
             Task Title <span className="text-red-500">*</span>
           </label>
           <input
@@ -98,14 +102,13 @@ function TaskForm() {
             value={formData.title}
             onChange={handleChange}
             required
-            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
+            className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none dark:bg-gray-700 dark:text-white"
             placeholder="Enter task title"
           />
         </div>
 
-        {/* Description */}
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
+          <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
             Description
           </label>
           <textarea
@@ -113,83 +116,49 @@ function TaskForm() {
             value={formData.description}
             onChange={handleChange}
             rows="4"
-            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
+            className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none dark:bg-gray-700 dark:text-white"
             placeholder="Enter task description"
           />
         </div>
 
-        {/* Status & Priority */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Status
-            </label>
-            <select
-              name="status"
-              value={formData.status}
-              onChange={handleChange}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
-            >
-              <option value="pending">Pending</option>
-              <option value="in_progress">In Progress</option>
-              <option value="completed">Completed</option>
-              <option value="blocked">Blocked</option>
-            </select>
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
               Priority
             </label>
             <select
               name="priority"
               value={formData.priority}
               onChange={handleChange}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
+              className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none dark:bg-gray-700 dark:text-white"
             >
-              <option value="low">Low</option>
-              <option value="medium">Medium</option>
-              <option value="high">High</option>
-              <option value="urgent">Urgent</option>
+              <option value="Low">Low</option>
+              <option value="Medium">Medium</option>
+              <option value="High">High</option>
             </select>
           </div>
-        </div>
-
-        {/* Assignee & Due Date */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Assign To
+            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+              Column
             </label>
             <select
-              name="assigned_to"
-              value={formData.assigned_to}
+              name="column_id"
+              value={formData.column_id}
               onChange={handleChange}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
+              required
+              className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none dark:bg-gray-700 dark:text-white"
             >
-              <option value="">Unassigned</option>
-              {users.map((user) => (
-                <option key={user.id} value={user.id}>
-                  {user.name}
+              <option value="">Select Column</option>
+              {columns.map((col) => (
+                <option key={col.id} value={col.id}>
+                  {col.name}
                 </option>
               ))}
             </select>
           </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Due Date
-            </label>
-            <input
-              type="date"
-              name="due_date"
-              value={formData.due_date}
-              onChange={handleChange}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
-            />
-          </div>
         </div>
 
-        {/* Buttons */}
-        <div className="flex gap-3 pt-4 border-t">
+        <div className="flex gap-3 pt-4 border-t border-gray-200 dark:border-gray-700">
           <button
             type="submit"
             disabled={loading}
@@ -199,8 +168,8 @@ function TaskForm() {
           </button>
           <button
             type="button"
-            onClick={() => navigate('/tasks')}
-            className="bg-gray-200 hover:bg-gray-300 text-gray-700 px-6 py-2 rounded-lg font-medium transition-colors"
+            onClick={() => navigate('/')}
+            className="bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 px-6 py-2 rounded-lg font-medium transition-colors"
           >
             Cancel
           </button>
