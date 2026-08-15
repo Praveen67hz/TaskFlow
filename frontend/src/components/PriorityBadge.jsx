@@ -1,14 +1,13 @@
 function PriorityBadge({ priority }) {
   const colors = {
-    low: 'bg-gray-100 text-gray-800',
-    medium: 'bg-blue-100 text-blue-800',
-    high: 'bg-orange-100 text-orange-800',
-    urgent: 'bg-red-100 text-red-800',
+    Low: 'bg-gray-200 text-gray-700',
+    Medium: 'bg-yellow-200 text-yellow-800',
+    High: 'bg-red-200 text-red-800',
   };
-  
+
   return (
-    <span className={`px-2 py-1 rounded-full text-xs font-medium ${colors[priority] || 'bg-gray-100'}`}>
-      {priority || 'None'}
+    <span className={`text-xs px-2 py-0.5 rounded-full ${colors[priority] || colors.Medium}`}>
+      {priority || 'Medium'}
     </span>
   );
 }

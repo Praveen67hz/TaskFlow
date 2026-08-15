@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import api from '../services/api';
 import PriorityBadge from '../components/PriorityBadge';
@@ -133,30 +134,38 @@ function Board() {
                         {task.title}
                       </p>
                       {task.description && (
-                        <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 line-clamp-2">
+                        <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 ">
                           {task.description}
                         </p>
                       )}
                       <div className="flex items-center gap-2 mt-2">
                         <PriorityBadge priority={task.priority || 'Medium'} />
-                        <select
-                          value={task.column_id}
-                          onChange={(e) => handleMoveTask(task.id, parseInt(e.target.value))}
-                          className="text-xs border border-gray-300 dark:border-gray-600 rounded px-2 py-0.5 bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-300"
-                        >
-                          {board.columns?.map((col) => (
-                            <option key={col.id} value={col.id}>
-                              {col.name}
-                            </option>
-                          ))}
-                        </select>
-                        <button
-                          onClick={() => handleDeleteTask(task.id)}
-                          className="text-xs text-red-500 hover:text-red-700"
-                        >
-                          Delete
-                        </button>
                       </div>
+                    </div>
+                    <div className="flex flex-col gap-1 ml-2">
+                      <Link
+                        to={`/tasks/${task.id}/edit`}
+                        className="text-xs text-blue-500 hover:text-blue-700"
+                      >
+                        Edit
+                      </Link>
+                      <select
+                        value={task.column_id}
+                        onChange={(e) => handleMoveTask(task.id, parseInt(e.target.value))}
+                        className="text-xs border border-gray-300 dark:border-gray-600 rounded px-2 py-0.5 bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-300"
+                      >
+                        {board.columns?.map((col) => (
+                          <option key={col.id} value={col.id}>
+                            {col.name}
+                          </option>
+                        ))}
+                      </select>
+                      <button
+                        onClick={() => handleDeleteTask(task.id)}
+                        className="text-xs text-red-500 hover:text-red-700"
+                      >
+                        Delete
+                      </button>
                     </div>
                   </div>
                 </div>
